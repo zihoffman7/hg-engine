@@ -20766,7 +20766,7 @@ const TrainerData sTrainerData[] = {
         },
     },
 
-    [495] = {
+    [495] = { // SILVER OPENING
         .name = "Boy",
         .data = {
             .trainerType = TRAINER_DATA_TYPE_NOTHING,
@@ -20780,7 +20780,8 @@ const TrainerData sTrainerData[] = {
                 .ivs = 0,
                 .abilitySlot = TRAINER_POKEMON_ABILITY_1,
                 .level = 5,
-                .species = SPECIES_CHIKORITA,
+                .item = ITEM_BAXCALIBRITE,
+                .species = SPECIES_BAXCALIBUR,
                 .ballSeal = 0,
             },
         },

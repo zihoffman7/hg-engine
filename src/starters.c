@@ -17,9 +17,9 @@ void LONG_CALL GetMonSpriteCharAndPlttNarcIdsEx(MON_PIC *picdata, u16 mons_no, u
 // sequence. To update that text, modify text archive 190 in
 // DSPRE.
 static const u16 sStarterChoices[3] = {
-    SPECIES_CHIKORITA,
-    SPECIES_CYNDAQUIL,
-    SPECIES_TOTODILE,
+    SPECIES_TREECKO,
+    SPECIES_TORCHIC,
+    SPECIES_MUDKIP,
 };
 
 /**
@@ -45,6 +45,7 @@ void LONG_CALL CreateStarter_SetStarterSpecies(int *species)
 void LONG_CALL CreateStarter_CreateMon(struct PartyPokemon *mon, int species, int slot)
 {
     u32 form = 0;
+    u32 max_iv = 31;
 
     if (slot >= 0 && slot < 3) {
         form = sStarterChoices[slot] >> 11;
@@ -57,6 +58,13 @@ void LONG_CALL CreateStarter_CreateMon(struct PartyPokemon *mon, int species, in
     if (form != 0) {
         SetMonData(mon, MON_DATA_FORM, &form);
     }
+
+    SetMonData(mon, MON_DATA_HP_IV, &max_iv);
+    SetMonData(mon, MON_DATA_ATK_IV, &max_iv);
+    SetMonData(mon, MON_DATA_SPATK_IV, &max_iv);
+    SetMonData(mon, MON_DATA_DEF_IV, &max_iv);
+    SetMonData(mon, MON_DATA_SPDEF_IV, &max_iv);
+    SetMonData(mon, MON_DATA_SPEED_IV, &max_iv);
 }
 
 /**

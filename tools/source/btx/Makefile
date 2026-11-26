@@ -6,7 +6,7 @@ ifeq ($(HAVE_LIBPNG),1)
 $(error No package 'libpng' found)
 endif
 
-CFLAGS = -Wall -Wextra -Werror -Wno-sign-compare -Wno-unused-result -Wno-format-security -Wno-format-truncation -std=gnu17 -DPNG_SKIP_SETJMP_CHECK $(shell pkg-config --cflags libpng) -D_GNU_SOURCE=1
+CFLAGS = -Wall -Wextra -Werror -Wno-sign-compare -Wno-unused-result -Wno-format-security  -std=gnu17 -DPNG_SKIP_SETJMP_CHECK $(shell pkg-config --cflags libpng) -D_GNU_SOURCE=1
 
 LIBS = $(shell pkg-config --libs libpng) $(shell pkg-config --libs zlib)
 
