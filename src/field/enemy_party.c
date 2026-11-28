@@ -58,6 +58,66 @@ void randomize(int arr[], int n)
 
 extern u32 gLastPokemonLevelForMoneyCalc;
 
+#define SPECIAL_TRAINER_LEVEL_MIN  150
+#define SPECIAL_TRAINER_LEVEL_MAX  250
+#define SPECIAL_TRAINER_LEVEL_BASE 200
+
+/**
+ *  @brief resolve a special trainer level (150-250) into a real level from the player's party
+ *
+ *  The base level is the larger of the player party's average level and (highest party level - 5).
+ *  Each step away from 200 adds or subtracts one level, so 200 is the base, 201 is base + 1, and
+ *  199 is base - 1. Empty party slots and eggs are not counted. The result is clamped to 1-100.
+ *
+ *  @param specialLevel special level from the trainer data, between SPECIAL_TRAINER_LEVEL_MIN and SPECIAL_TRAINER_LEVEL_MAX
+ *  @return real Pokemon level
+ */
+static u16 ResolveSpecialTrainerLevel(u16 specialLevel)
+{
+    struct Party *party = SaveData_GetPlayerPartyPtr(SaveBlock2_get());
+    int i;
+    int count = 0;
+    int total = 0;
+    int highest = 0;
+    int base = 0;
+    int level;
+
+    for (i = 0; i < 6; i++) {
+        struct PartyPokemon *mon = Party_GetMonByIndex(party, i);
+        if (mon == NULL) {
+            continue;
+        }
+        if (GetMonData(mon, MON_DATA_SPECIES, NULL) == SPECIES_NONE) {
+            continue;
+        }
+        if (GetMonData(mon, MON_DATA_IS_EGG, NULL)) {
+            continue;
+        }
+
+        int monLevel = GetMonData(mon, MON_DATA_LEVEL, NULL);
+        total += monLevel;
+        count++;
+        if (monLevel > highest) {
+            highest = monLevel;
+        }
+    }
+
+    if (count > 0) {
+        int average = total / count;
+        int highestMinusFive = highest - 5;
+        base = (average > highestMinusFive) ? average : highestMinusFive;
+    }
+
+    level = base + (specialLevel - SPECIAL_TRAINER_LEVEL_BASE);
+    if (level < 1) {
+        level = 1;
+    } else if (level > 100) {
+        level = 100;
+    }
+
+    return (u16)level;
+}
+
 /**
  *  @brief create the trainer Party from the trainer data file and trainer party file
  *
@@ -141,6 +201,9 @@ void MakeTrainerPokemonParty(struct BATTLE_PARAM *bp, int num, int heapID)
 
         // level field
         level = buf[offset] | (buf[offset + 1] << 8);
+        if (level >= SPECIAL_TRAINER_LEVEL_MIN && level <= SPECIAL_TRAINER_LEVEL_MAX) {
+            level = ResolveSpecialTrainerLevel(level);
+        }
         gLastPokemonLevelForMoneyCalc = level; // ends up being the last level at the end of the loop that we use for the money calc loop default case
         offset += 2;
 
